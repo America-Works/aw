@@ -1390,3 +1390,23 @@
   .state-prose--grid > article { display: grid; grid-template-columns: minmax(12rem, 0.8fr) 1.6fr; column-gap: 2.5rem; }
   .state-prose--grid p { padding-top: 1.5rem; border-top: 1px solid var(--gray-200); margin-bottom: 1.5rem; }
 }
+
+/* Keep national navigation usable between phone and desktop widths. */
+.navigation .nav-links { gap: clamp(18px, 2.2vw, 36px); }
+.navigation .location-trigger { color: white; }
+.no-hero .navigation .location-trigger, .navigation.below-hero .location-trigger { color: var(--gray-700); }
+.location-list a { display: block; padding: 12px 16px; color: #20245a !important; font: 600 16px/1.4 var(--font-body); }
+.location-list a:hover, .location-list a:focus-visible { background: #eef1ff; }
+.location-list a::after { display: none; }
+.navigation:has(.state-return) + main { padding-top: 44px; }
+.navigation:has(.state-return) + main [id] { scroll-margin-top: 145px; }
+.state-return a { color: white; }
+@media (max-width: 1159px) {
+  .navigation .nav-links { display:none; }
+  .navigation .mobile-menu-toggle { display:flex; }
+}
+@media (max-width: 370px) {
+  .navigation > div:first-child { padding-inline: 12px; }
+  .navigation .nav-logo { font-size: 1rem; gap: 7px; }
+  .state-return a { font-size: 13px; }
+}

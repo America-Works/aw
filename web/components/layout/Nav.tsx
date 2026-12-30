@@ -2,18 +2,14 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { useNavScrollState } from '@/hooks/useNavScrollState'
 
-export default function Nav() {
+import { Locations, StateReturn } from './StateLinks'
+import type { StateSectionRef } from '@/utils/state-content-shared'
+
+export default function Nav({current}: {current: StateSectionRef | null}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const scrollState = useNavScrollState()
-  const pathname = usePathname()
-
-  // Close menu on route change
-  useEffect(() => {
-    setIsMenuOpen(false)
-  }, [pathname])
 
   // Prevent body scroll when menu is open
   useEffect(() => {
@@ -70,6 +66,7 @@ export default function Nav() {
                 {link.label}
               </Link>
             ))}
+            <Locations />
             <Link href="/contact" className="nav-cta px-7 py-3 bg-aw-blue text-white font-semibold rounded-md shadow-[0_2px_10px_rgba(50,59,151,0.2)] transition-all duration-300 hover:bg-aw-blue-dark hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(50,59,151,0.3)]">Contact</Link>
           </div>
 
@@ -85,11 +82,14 @@ export default function Nav() {
             <span className={`hamburger-line w-6 h-0.5 bg-current transition-all duration-300 ${isMenuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
           </button>
         </div>
+        <StateReturn current={current} />
       </nav>
 
       {/* Mobile Menu Overlay */}
       <div
-        className={`mobile-menu fixed inset-0 z-[1001] bg-gray-950 transition-all duration-300 ${
+        inert={!isMenuOpen}
+        onKeyDown={e => { if (e.key === 'Escape') setIsMenuOpen(false) }}
+        className={`mobile-menu overflow-y-auto fixed inset-0 z-[1001] bg-gray-950 transition-all duration-300 ${
           isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
       >
@@ -103,7 +103,8 @@ export default function Nav() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-        <div className="flex flex-col items-center justify-center h-full gap-8 px-8">
+        <div className="flex flex-col items-center justify-center min-h-full gap-5 px-8 py-20">
+          {isMenuOpen && <Locations mobile close={() => setIsMenuOpen(false)} />}
           {navLinks.map((link, index) => (
             <Link
               key={link.href}

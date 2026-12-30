@@ -1,4 +1,5 @@
 import { MapPin, Phone, Mail, Clock, Printer, Navigation } from 'lucide-react'
+export const revalidate = 60
 import { getStateSection, getStateOffices } from '@/utils/state-content'
 import PageIntro, { EmptyState } from '@/components/state/PageIntro'
 import { stateMetadata } from '../state-meta'

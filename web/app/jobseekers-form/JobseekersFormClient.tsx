@@ -1,5 +1,7 @@
 'use client'
 
+import { StateLink } from '@/components/layout/StateLinks'
+
 import { Suspense, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
@@ -39,6 +41,7 @@ function JobseekersFormContent({ offices, section, helpOnly = false }: { offices
   // State sections sit under a sub-nav, so they need less top padding.
   const top = section ? 'pt-12 md:pt-16' : 'pt-32';
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [localState, setLocalState] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [situationError, setSituationError] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -240,12 +243,14 @@ function JobseekersFormContent({ offices, section, helpOnly = false }: { offices
               </label>
               <input
                 id="zip"
+                onChange={e => setLocalState(/^\d{5}/.test(e.target.value) ? zipToState(e.target.value) : null)}
                 name="zip"
                 type="text"
                 required
                 placeholder="e.g. 10001"
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-aw-red focus:ring-2 focus:ring-aw-red/20 transition-all"
               />
+              {!section && <StateLink state={localState} />}
             </div>
             <div>
               <label htmlFor="age" className="block text-sm font-semibold text-gray-700 mb-2">

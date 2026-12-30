@@ -1,4 +1,5 @@
 ---
+firstServiceDay: '2027-01-01'
 title: Milwaukee Southern Region Office
 address: 6737 West Washington Street, Suite 3260
 city: West Allis

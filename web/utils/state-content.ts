@@ -37,7 +37,10 @@ const byOrder = <T extends { order: number; title: string }>(a: T, b: T) =>
 
 export const getStateSections = cache(async (): Promise<StateSection[]> => {
   const entries = await reader.collections.states.all()
-  return Promise.all(entries.map(async ({ slug, entry }) => {
+  // Only protected Vercel previews can opt into draft state sections.
+  const preview = process.env.VERCEL_ENV === 'preview' && process.env.AW_STATE_PREVIEW === '1'
+  const visible = entries.filter(({entry}) => preview || entry.published === true)
+  return Promise.all(visible.map(async ({ slug, entry }) => {
     const about = await entry.about()
     return {
       slug,

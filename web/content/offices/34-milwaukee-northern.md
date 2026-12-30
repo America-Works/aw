@@ -1,4 +1,5 @@
 ---
+firstServiceDay: '2027-01-01'
 title: Milwaukee Northern Region Office
 address: 11800 West Park Place, Suite 110
 city: Milwaukee

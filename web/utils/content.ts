@@ -40,13 +40,16 @@ export function getNewsArticles() {
 }
 
 // Load all offices from markdown files
-export function getOffices({ includeDirectoryOnly = false } = {}) {
+export function getOffices({ includeDirectoryOnly = false, asOf = new Date() } = {}) {
+  const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Chicago'}).format(asOf)
   const dir = path.join(contentDir, 'offices')
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort()
 
   return files.flatMap(file => {
     const raw = fs.readFileSync(path.join(dir, file), 'utf-8')
     const { attributes, body } = fm<Record<string, unknown>>(raw)
+    if (attributes.firstServiceDay && today < str(attributes.firstServiceDay)) return []
+    if (attributes.lastServiceDay && today > str(attributes.lastServiceDay)) return []
     if (attributes.directoryOnly === true && !includeDirectoryOnly) return []
     const slug = file.replace('.md', '')
     return [{

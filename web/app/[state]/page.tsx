@@ -1,4 +1,5 @@
 import Link from 'next/link'
+export const revalidate = 60
 import { ArrowRight, ArrowUpRight, Megaphone, FileText, Briefcase, CalendarDays, MapPin, Phone, Clock } from 'lucide-react'
 import { iconMap } from '@/lib/icons'
 import {

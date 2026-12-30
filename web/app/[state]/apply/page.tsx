@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
+export const revalidate = 60
 import { getOffices } from '@/utils/content'
 import { getStateSection } from '@/utils/state-content'
 import JobseekersFormClient from '@/app/jobseekers-form/JobseekersFormClient'

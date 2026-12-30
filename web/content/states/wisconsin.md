@@ -1,5 +1,6 @@
 ---
 name: Wisconsin
+published: false
 code: WI
 legalName: America Works of Wisconsin, Inc.
 heroEyebrow: America Works of Wisconsin

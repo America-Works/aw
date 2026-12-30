@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import Nav from './Nav'
+import { StateSites } from './StateLinks'
 import Footer from './Footer'
 import ChatWidget from '../chat/ChatWidget'
 import type { StateSectionRef } from '@/utils/state-content-shared'
@@ -107,13 +108,15 @@ export default function ClientShell({ children, stateSections = [] }: { children
         style={{ transform: 'scaleX(0)' }}
       />
 
-      <Nav />
+      <StateSites.Provider value={stateSections}>
+      <Nav key={pathname} current={stateSection} />
 
       <main>
         {children}
       </main>
 
       <Footer />
+      </StateSites.Provider>
       <ChatWidget stateSection={stateSection} />
     </div>
   )

@@ -28,6 +28,7 @@ export async function POST(request: Request) {
 
     // Chat opened inside a state section: FAQ-first answers, no live support.
     stateCtx = await loadStateContext(body.stateSection)
+    if (body.stateSection && !stateCtx) return NextResponse.json({error: 'Not found'}, {status: 404})
     if (stateCtx) {
       return NextResponse.json(await handleStateMessage(stateCtx, state, memory ?? {}, userText, messages ?? []))
     }

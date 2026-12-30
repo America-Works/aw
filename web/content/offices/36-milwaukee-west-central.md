@@ -1,4 +1,5 @@
 ---
+firstServiceDay: '2027-01-01'
 title: Milwaukee West Central Region Office
 address: 2675 North Mayfair Road, Suite 500
 city: Wauwatosa

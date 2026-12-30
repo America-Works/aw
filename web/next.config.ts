@@ -16,8 +16,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/work-with-us', destination: '/employers', permanent: true },
       { source: '/cpnavigation', destination: '/jobseekers', permanent: true },
-      { source: '/wi', destination: '/wisconsin', permanent: false },
-      { source: '/wi/:path*', destination: '/wisconsin/:path*', permanent: false },
+
     ]
   },
 }

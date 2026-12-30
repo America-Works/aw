@@ -45,6 +45,10 @@ export default config({
       slugField: 'name',
       format: { contentField: 'about' },
       schema: {
+        published: fields.checkbox({
+          label: 'Published', defaultValue: false,
+          description: 'Turn on when the state website is ready for visitors. Save to update the public site. Office listings and uploaded files are independent.'
+        }),
         name: fields.slug({
           name: { label: 'State name', validation: { isRequired: true } },
           slug: { label: 'Web address', description: 'Used in the URL, e.g. americaworks.com/wisconsin' },
@@ -254,6 +258,8 @@ export default config({
         notes: fields.text({ label: 'Notes', multiline: true }),
         lat: fields.number({ label: 'Map latitude', step: 0.000001 }),
         lng: fields.number({ label: 'Map longitude', step: 0.000001 }),
+        firstServiceDay: fields.date({label: 'First service day (Central time)'}),
+        lastServiceDay: fields.date({label: 'Last service day (Central time)'}),
         directoryOnly: fields.checkbox({ label: 'Directory only', description: 'Partner site listed on /contact but not used for chatbot or intake routing.', defaultValue: false }),
         body: body('Extra details'),
       },
