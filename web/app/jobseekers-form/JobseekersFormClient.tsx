@@ -1,5 +1,7 @@
 'use client'
 
+import { StateLink } from '@/components/layout/StateLinks'
+
 import { Suspense, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
@@ -10,6 +12,9 @@ import { TurnstileWidget } from '@/components/forms/TurnstileWidget';
 import { findNearestOfficeInState, zipToState } from '@/lib/zipToState';
 
 export type OfficeRef = { title: string; state: string; zip: string };
+
+// Set when the form is shown inside a state section (e.g. /wisconsin/apply).
+export type FormSection = { slug: string; name: string; code: string };
 
 const situationOptions = [
   'None of these',
@@ -27,10 +32,16 @@ const situationOptions = [
   'Other',
 ];
 
-function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
+// helpOnly: the state's How to apply page sits above, so the form is a request
+// for help rather than the way to apply.
+function JobseekersFormContent({ offices, section, helpOnly = false }: { offices: OfficeRef[]; section?: FormSection | null; helpOnly?: boolean }) {
   const searchParams = useSearchParams();
-  const source = searchParams.get('from');
+  const from = searchParams.get('from');
+  const source = section ? [`${section.slug}-site`, from].filter(Boolean).join(', ') : from;
+  // State sections sit under a sub-nav, so they need less top padding.
+  const top = section ? 'pt-12 md:pt-16' : 'pt-32';
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [localState, setLocalState] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [situationError, setSituationError] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -69,7 +80,7 @@ function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
     data.delete('website');
     situationOptions.forEach((_, i) => data.delete(`situation_${i}`));
     const zip = data.get('zip')?.toString();
-    const state = zipToState(zip);
+    const state = zipToState(zip) || section?.code || null;
     const nearestOffice = findNearestOfficeInState(zip, offices);
 
     // Rebuild FormData so "closest office" appears first in the submission
@@ -81,7 +92,7 @@ function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
     ordered.append('situation', situations.join(', '));
     if (state) ordered.append('state', state);
     ordered.append('form', 'jobseeker_inquiry');
-    ordered.append('_subject', `Jobseeker inquiry — ${state || 'Unknown state'}`);
+    ordered.append('_subject', `Jobseeker inquiry — ${state || 'Unknown state'}${section ? ` (${section.name} site)` : ''}`);
     if (source) ordered.append('source', source);
     ordered.append('cf-turnstile-response', turnstileToken);
 
@@ -111,7 +122,7 @@ function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
 
   if (status === 'success') {
     return (
-      <div className="pt-32 pb-24 bg-white min-h-screen">
+      <div className={`${top} pb-24 bg-white min-h-screen`}>
         <div className="max-w-xl mx-auto px-8 text-center">
           <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
           <h1 className="font-display text-3xl md:text-4xl font-normal leading-tight tracking-tight text-black mb-4">
@@ -121,10 +132,10 @@ function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
             Your information has been submitted. A member of our team will reach out to you shortly.
           </p>
           <Link
-            href="/jobseekers"
+            href={section ? `/${section.slug}` : '/jobseekers'}
             className="inline-flex items-center gap-2 px-8 py-4 bg-aw-red text-white font-semibold rounded transition-all hover:bg-aw-red-dark no-underline"
           >
-            <span>Back to Jobseekers</span>
+            <span>{section ? `Back to ${section.name} home` : 'Back to Jobseekers'}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -133,18 +144,32 @@ function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
   }
 
   return (
-    <div className="pt-32 pb-24 bg-white min-h-screen">
+    <div className={`${top} pb-24 bg-white ${helpOnly ? '' : 'min-h-screen'}`}>
       <div className="max-w-2xl mx-auto px-8">
         {/* Header */}
+        {helpOnly ? (
+          <div className="mb-12">
+            <div className="font-mono text-xs uppercase tracking-[0.15em] text-gray-500 mb-4">{'// '}Get help applying</div>
+            <h2 className="font-display text-3xl md:text-4xl font-normal leading-tight tracking-tight text-black mb-4">
+              Want us to <span className="italic">contact you?</span>
+            </h2>
+            <p className="text-lg text-gray-600 leading-relaxed">
+              Fill out this form and a member of our team will contact you to answer your questions and help you apply, at no cost to you.
+            </p>
+          </div>
+        ) : (
         <div className="mb-12">
-          <div className="font-mono text-xs uppercase tracking-[0.15em] text-gray-500 mb-4">// Get Started</div>
+          <div className="font-mono text-xs uppercase tracking-[0.15em] text-gray-500 mb-4">// {section ? `Get started in ${section.name}` : 'Get Started'}</div>
           <h1 className="font-display text-3xl md:text-4xl font-normal leading-tight tracking-tight text-black mb-4">
             Start your <span className="italic">journey.</span>
           </h1>
           <p className="text-lg text-gray-600 leading-relaxed">
-            Fill out the form below and a career specialist will contact you to discuss your goals and how we can help, at no cost to you.
+            {section
+              ? 'Fill out the form below and a member of our team will contact you. We will walk you through the application step by step, at no cost to you.'
+              : 'Fill out the form below and a career specialist will contact you to discuss your goals and how we can help, at no cost to you.'}
           </p>
         </div>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -218,12 +243,14 @@ function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
               </label>
               <input
                 id="zip"
+                onChange={e => setLocalState(/^\d{5}/.test(e.target.value) ? zipToState(e.target.value) : null)}
                 name="zip"
                 type="text"
                 required
                 placeholder="e.g. 10001"
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-aw-red focus:ring-2 focus:ring-aw-red/20 transition-all"
               />
+              {!section && <StateLink state={localState} />}
             </div>
             <div>
               <label htmlFor="age" className="block text-sm font-semibold text-gray-700 mb-2">
@@ -312,10 +339,10 @@ function JobseekersFormContent({ offices }: { offices: OfficeRef[] }) {
   );
 }
 
-export default function JobseekersFormClient({ offices }: { offices: OfficeRef[] }) {
+export default function JobseekersFormClient({ offices, section = null, helpOnly = false }: { offices: OfficeRef[]; section?: FormSection | null; helpOnly?: boolean }) {
   return (
-    <Suspense fallback={<div className="pt-32 pb-24 bg-white min-h-screen" />}>
-      <JobseekersFormContent offices={offices} />
+    <Suspense fallback={<div className={`${section ? 'pt-12 md:pt-16' : 'pt-32'} pb-24 bg-white min-h-screen`} />}>
+      <JobseekersFormContent offices={offices} section={section} helpOnly={helpOnly} />
     </Suspense>
   );
 }

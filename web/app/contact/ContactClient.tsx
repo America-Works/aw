@@ -1,5 +1,7 @@
 'use client'
 
+import { StateLink } from '@/components/layout/StateLinks'
+
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, Phone, Printer, Mail, Navigation, ChevronDown, Clock } from 'lucide-react';
 import Link from 'next/link';
@@ -67,6 +69,7 @@ function OfficeCard({ office, index, isVisible }: { office: OfficeLocation; inde
           {office.title}
         </h3>
 
+        <StateLink state={office.stateCode} />
         {/* Address */}
         <div className="flex items-start gap-2 text-[0.8125rem] text-gray-600 mb-2">
           <MapPin className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
@@ -229,6 +232,7 @@ export default function ContactClient({ offices }: { offices: OfficeLocation[] }
             </div>
           </div>
 
+          {activeState !== 'all' && <StateLink state={filteredOffices[0]?.stateCode} />}
           {/* Office Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredOffices.map((office, index) => (

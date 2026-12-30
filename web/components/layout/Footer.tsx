@@ -2,7 +2,11 @@
 
 import Link from 'next/link'
 
+import { useContext } from 'react'
+import { StateSites } from './StateLinks'
+
 export default function Footer() {
+  const sites = useContext(StateSites)
   return (
     <footer className="footer bg-gray-950 text-gray-400 pt-16 pb-8">
       <div className="container max-w-container mx-auto px-8">
@@ -14,6 +18,10 @@ export default function Footer() {
               Proven results since 1984. Performance-based,
               people-focused, purpose-driven.
             </p>
+            {!!sites.length && <section className="mt-6">
+              <h4 className="font-semibold text-sm text-white uppercase mb-2">State websites</h4>
+              {sites.map(s => <Link className="block py-2 text-sm hover:underline" key={s.slug} href={`/${s.slug}`}>{s.name}</Link>)}
+            </section>}
           </div>
 
           <div className="footer-section">

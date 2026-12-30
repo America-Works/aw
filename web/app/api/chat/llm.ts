@@ -8,17 +8,14 @@ function getClient() {
   return _openai
 }
 
-let _officesBlock: string | null = null
 function getOfficesBlock(): string {
-  if (_officesBlock) return _officesBlock
   const lines = getOffices().map((o) => {
     const hours = (o.hours || '').replace(/\n/g, '; ')
     const fax = o.fax ? ` | Fax: ${o.fax}` : ''
     const notes = o.notes ? ` | Notes: ${o.notes}` : ''
     return `- ${o.title} — ${o.address}, ${o.city}, ${o.stateCode} ${o.zip} | Phone: ${o.phone}${fax} | Hours: ${hours} | Email: ${o.email}${notes}`
   })
-  _officesBlock = lines.join('\n')
-  return _officesBlock
+  return lines.join('\n')
 }
 
 // Convert recent chat history to OpenAI message format (last 10 messages max)

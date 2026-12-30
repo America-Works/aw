@@ -1,4 +1,5 @@
 ---
+lastServiceDay: '2026-12-31'
 title: "Milwaukee Office"
 address: "310 West Wisconsin Avenue 3rd Floor"
 city: "Milwaukee"

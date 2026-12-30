@@ -1,4 +1,5 @@
 import { getOffices } from '@/utils/content';
+export const revalidate = 60
 import JobseekersFormClient from './JobseekersFormClient';
 
 export default function JobseekersFormPage() {

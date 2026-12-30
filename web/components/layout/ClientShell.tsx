@@ -3,8 +3,10 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import Nav from './Nav'
+import { StateSites } from './StateLinks'
 import Footer from './Footer'
 import ChatWidget from '../chat/ChatWidget'
+import type { StateSectionRef } from '@/utils/state-content-shared'
 
 // Theme configuration per route
 const routeThemes: Record<string, 'red' | 'blue'> = {
@@ -24,10 +26,15 @@ const routeThemes: Record<string, 'red' | 'blue'> = {
 // Pages without a dark hero (nav should start with dark text)
 const noHeroPages = ['/news', '/events', '/contact', '/jobseekers-form', '/employers-form', '/partners-form']
 
-export default function ClientShell({ children }: { children: React.ReactNode }) {
+export default function ClientShell({ children, stateSections = [] }: { children: React.ReactNode; stateSections?: StateSectionRef[] }) {
   const pathname = usePathname()
+  const stateSection = stateSections.find(s => pathname === `/${s.slug}` || pathname.startsWith(`/${s.slug}/`)) ?? null
+  const isEditor = pathname === '/keystatic' || pathname.startsWith('/keystatic/')
   const theme = routeThemes[pathname] || 'red'
-  const hasHero = !noHeroPages.includes(pathname)
+  // State sections use the solid nav; their sub-nav sits right under it.
+  // The state homepage has an image hero under the nav; other state pages don't.
+  const isStateHome = !!stateSection && pathname === `/${stateSection.slug}`
+  const hasHero = !noHeroPages.includes(pathname) && (!stateSection || isStateHome)
   const barRef = useRef<HTMLDivElement>(null)
 
   // Scroll progress bar via ref + direct DOM (no re-renders)
@@ -43,9 +50,12 @@ export default function ClientShell({ children }: { children: React.ReactNode })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Scroll to top on route change
+  // Scroll to top on route change, or to the #section the link points at
   useEffect(() => {
-    window.scrollTo(0, 0)
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    const target = id ? document.getElementById(id) : null
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo(0, 0)
   }, [pathname])
 
   // Global IntersectionObserver for scroll-triggered visibility
@@ -86,6 +96,9 @@ export default function ClientShell({ children }: { children: React.ReactNode })
     }
   }, [pathname])
 
+  // The Keystatic editor brings its own full-screen UI.
+  if (isEditor) return <>{children}</>
+
   return (
     <div className={`theme-${theme}${hasHero ? '' : ' no-hero'}`}>
       {/* Scroll Progress Bar */}
@@ -95,14 +108,16 @@ export default function ClientShell({ children }: { children: React.ReactNode })
         style={{ transform: 'scaleX(0)' }}
       />
 
-      <Nav />
+      <StateSites.Provider value={stateSections}>
+      <Nav key={pathname} current={stateSection} />
 
       <main>
         {children}
       </main>
 
       <Footer />
-      <ChatWidget />
+      </StateSites.Provider>
+      <ChatWidget stateSection={stateSection} />
     </div>
   )
 }
