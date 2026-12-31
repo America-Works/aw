@@ -1,8 +1,14 @@
 import { getOffices } from '@/utils/content';
-export const revalidate = 60
 import ContactClient from './ContactClient';
 
-export default function ContactPage() {
+type Props = { searchParams: Promise<{ state?: string | string[] }> };
+
+export default async function ContactPage({ searchParams }: Props) {
   const offices = getOffices({ includeDirectoryOnly: true });
-  return <ContactClient offices={offices} />;
+  const { state } = await searchParams;
+  const query = typeof state === 'string' ? state.trim().toUpperCase() : '';
+  const selected = query && offices.find(o =>
+    o.stateCode?.toUpperCase() === query || o.state.toUpperCase() === query
+  );
+  return <ContactClient offices={offices} activeState={selected ? selected.state : 'all'} />;
 }

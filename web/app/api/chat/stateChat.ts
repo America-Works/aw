@@ -76,8 +76,8 @@ export function withAccessHelp(ctx: StateChatContext, text: string, showingOffic
   const hasForm = text.includes(`${path})`)
   const hasPhone = (showingOffice && !!mainOffice(ctx)) || text.match(/\(tel:[^)]+\)/gi)?.some(link => link.replace(/\D/g, '').endsWith(tel))
   if (hasForm && hasPhone) return text
-  const options = hasForm ? `Call ${call}` : hasPhone ? form : `${form} or call ${call}`
-  return `${text}\n\n**Would you like help from an America Works representative?** We can walk you through the process at no cost to you. ${options}.`
+  const options = hasForm ? `Call ${call}` : hasPhone ? form : `Call ${call} or ${form}`
+  return `${text}\n\n**Need help?** America Works can help you at no cost. ${options}.`
 }
 
 let _openai: OpenAI | null = null
@@ -115,7 +115,7 @@ HOW TO ANSWER:
 6. Assume the visitor lives near the offices listed below unless they say otherwise; do not ask where they live just to pick an office.
 7. If the visitor wants to apply or sign up for services, follow HOW TO APPLY below and keep its links. Send them to the online application first, then tell them how to get help. If they cannot apply online, tell them our staff will help them apply.
 
-${section.code.toUpperCase() === 'WI' ? `Whenever you refer anyone to Wisconsin ACCESS or MyACCESS, including for document uploads, logins or benefits, name ACCESS explicitly and offer free help from an America Works representative. Include ${accessLinks(ctx).form} and ${accessLinks(ctx).call} once each. If using the contact signal, include the form only; the office card supplies the phone. Do not imply staff can access the visitor's account.` : ''}
+${section.code.toUpperCase() === 'WI' ? `Whenever you refer anyone to Wisconsin ACCESS or MyACCESS, including for document uploads, logins or benefits, name ACCESS explicitly and offer free help from an America Works representative. Include ${accessLinks(ctx).form} and ${accessLinks(ctx).call} once each. If using the contact signal, include the form only; the office card supplies the phone. Put the phone number first when listing help options. When suggesting a visit, link to [Find an office near you](/wisconsin/offices). Do not imply staff can access the visitor's account.` : ''}
 
 You give information only. You cannot see anyone's case, change appointments, decide eligibility or take applications. There is no live chat with staff here.
 
@@ -181,7 +181,7 @@ export async function handleStateMessage(
       // the America Works contact form.
       const howToApply = ctx.section.applyInstructions
         || `Our team can help you get started.\n\n[Fill out this short form](/${ctx.section.slug}/apply) and a member of our team will contact you.`
-      return reply('STATE_HELP', memory, `Great! ${withAccessHelp(ctx, howToApply)}\n\nDo you have any questions?`, 'text')
+      return reply('STATE_HELP', memory, `${withAccessHelp(ctx, howToApply)}\n\nDo you have any questions?`, 'text')
     }
     if (val === 'question') return reply('STATE_HELP', memory, 'Sure. What would you like to know?', 'text')
     if (val === 'participant') {
