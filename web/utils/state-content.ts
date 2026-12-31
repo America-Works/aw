@@ -7,6 +7,7 @@ import Markdoc, { type Node } from '@markdoc/markdoc'
 import { createReader } from '@keystatic/core/reader'
 import keystaticConfig from '../keystatic.config'
 import { getEvents, getOffices } from './content'
+import { formatApplicationSteps } from './application-steps'
 import type {
   StateSection, StateFaq, StateDocumentGroup, StateJob, StateService,
 } from './state-content-shared'
@@ -61,8 +62,8 @@ export const getStateSections = cache(async (): Promise<StateSection[]> => {
       announcementUrl: entry.announcementUrl,
       applyOnlineLabel: entry.applyOnlineLabel,
       applyOnlineUrl: entry.applyOnlineUrl,
-      applyInstructions: entry.applyInstructions,
-      applyInstructionsRich: entry.applyInstructions ? toTree(Markdoc.parse(entry.applyInstructions)) : null,
+      applyInstructions: formatApplicationSteps(entry.applyInstructions.node),
+      applyInstructionsRich: toTree(entry.applyInstructions.node),
       chatContactOffice: entry.chatContactOffice,
       about: toTree(about.node),
     }

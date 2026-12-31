@@ -75,7 +75,15 @@ export default config({
         announcementUrl: fields.text({ label: 'Announcement link', description: 'Optional' }),
         applyOnlineLabel: fields.text({ label: 'Online application button text', description: 'Optional button on the How to apply page, e.g. Apply on ACCESS' }),
         applyOnlineUrl: fields.text({ label: 'Online application link', description: 'e.g. https://access.wisconsin.gov' }),
-        applyInstructions: fields.text({ label: 'How to apply', description: 'Shown on the How to apply page and said by the chatbot when someone wants to sign up. Links use [text](https://...). Start a line with - for a bullet and wrap words in ** for bold.', multiline: true }),
+        applyInstructions: fields.markdoc.inline({
+          label: 'How to apply',
+          description: 'These instructions appear on the How to apply page and in the chatbot when someone asks to sign up.',
+          options: {
+            bold: true, link: true, orderedList: true, unorderedList: true,
+            heading: false, italic: false, strikethrough: false, code: false,
+            image: false, table: false, codeBlock: false, blockquote: false, divider: false,
+          },
+        }),
         chatContactOffice: fields.text({ label: 'Main office for chat contact (optional)', description: 'Office file name, e.g. 34-milwaukee-northern. Leave empty to list every office in this state, with the phone number and hours of the first one.' }),
         about: body('About America Works in this state'),
       },
