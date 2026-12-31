@@ -58,6 +58,28 @@ export function contactText(ctx: Pick<StateChatContext, 'section' | 'offices'>):
   return ['You can reach our team:', '', ...lines].join('\n')
 }
 
+function accessLinks(ctx: StateChatContext) {
+  const phone = mainOffice(ctx)?.phone || '262-290-2299'
+  const tel = phone.replace(/\D/g, '')
+  const path = `/${ctx.section.slug}/apply#request-help`
+  return { tel, path, form: `[Request assistance](${path})`, call: `[${phone}](tel:${tel})` }
+}
+
+// Apply to both CMS and generated answers, including referrals outside signup.
+export function withAccessHelp(ctx: StateChatContext, text: string, showingOffice = false) {
+  if (ctx.section.code.toUpperCase() !== 'WI') return text
+  const portal = /\b(?:access\.wisconsin\.gov|myaccess|wisconsin access|access (?:account|portal|website|site|app|login))\b/i
+  const named = /\bACCESS\b(?! TO\b)/.test(text) || /\b(?:on|through|visit|use|go to|into|via) access\b/i.test(text)
+  if (!portal.test(text) && !named) return text
+
+  const {tel, path, form, call} = accessLinks(ctx)
+  const hasForm = text.includes(`${path})`)
+  const hasPhone = (showingOffice && !!mainOffice(ctx)) || text.match(/\(tel:[^)]+\)/gi)?.some(link => link.replace(/\D/g, '').endsWith(tel))
+  if (hasForm && hasPhone) return text
+  const options = hasForm ? `Call ${call}` : hasPhone ? form : `${form} or call ${call}`
+  return `${text}\n\n**Would you like help from an America Works representative?** We can walk you through the process at no cost to you. ${options}.`
+}
+
 let _openai: OpenAI | null = null
 function client() {
   if (!_openai) _openai = new OpenAI()
@@ -92,6 +114,8 @@ HOW TO ANSWER:
 5. If the question is about the visitor's own case (a payment, a notice, a decision, an appointment), do not guess or list possible reasons. Say in one or two sentences that staff can look it up, and use the contact signal.
 6. Assume the visitor lives near the offices listed below unless they say otherwise; do not ask where they live just to pick an office.
 7. If the visitor wants to apply or sign up for services, follow HOW TO APPLY below and keep its links. Send them to the online application first, then tell them how to get help. If they cannot apply online, tell them our staff will help them apply.
+
+${section.code.toUpperCase() === 'WI' ? `Whenever you refer anyone to Wisconsin ACCESS or MyACCESS, including for document uploads, logins or benefits, name ACCESS explicitly and offer free help from an America Works representative. Include ${accessLinks(ctx).form} and ${accessLinks(ctx).call} once each. If using the contact signal, include the form only; the office card supplies the phone. Do not imply staff can access the visitor's account.` : ''}
 
 You give information only. You cannot see anyone's case, change appointments, decide eligibility or take applications. There is no live chat with staff here.
 
@@ -157,7 +181,7 @@ export async function handleStateMessage(
       // the America Works contact form.
       const howToApply = ctx.section.applyInstructions
         || `Our team can help you get started.\n\n[Fill out this short form](/${ctx.section.slug}/apply) and a member of our team will contact you.`
-      return reply('STATE_HELP', memory, `Great! ${howToApply}\n\nDo you have any questions?`, 'text')
+      return reply('STATE_HELP', memory, `Great! ${withAccessHelp(ctx, howToApply)}\n\nDo you have any questions?`, 'text')
     }
     if (val === 'question') return reply('STATE_HELP', memory, 'Sure. What would you like to know?', 'text')
     if (val === 'participant') {
@@ -170,6 +194,7 @@ export async function handleStateMessage(
   if (!userText.trim()) return reply('STATE_HELP', memory, 'What would you like to know?', 'text')
 
   const { text, contact: wantsContact } = await stateFaqAnswer(ctx, userText, messages)
-  if (wantsContact) return contact(text)
-  return reply('STATE_HELP', memory, text, 'text')
+  const answer = withAccessHelp(ctx, text, wantsContact)
+  if (wantsContact) return contact(answer)
+  return reply('STATE_HELP', memory, answer, 'text')
 }
