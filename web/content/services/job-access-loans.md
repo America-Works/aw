@@ -9,4 +9,4 @@ summary: >-
 schedule: ''
 order: 90
 ---
-Apply online through [ACCESS](https://access.wisconsin.gov). If you need help, visit any of our offices and our staff will help you apply. See [How to apply](/wisconsin/apply).
+Apply online through [ACCESS](https://access.wisconsin.gov). You can also [visit an office](/wisconsin/offices). A staff member can sit down with you and help you fill out your ACCESS application. See [How to apply](/wisconsin/apply).

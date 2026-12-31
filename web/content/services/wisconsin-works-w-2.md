@@ -10,4 +10,4 @@ summary: >-
 schedule: ''
 order: 10
 ---
-W-2 offers job matching, resume and interview help, work training, high school or technical college courses, and connections to FoodShare and other programs. You may also get cash assistance while you prepare for work. Apply online through [ACCESS](https://access.wisconsin.gov). If you need help, visit any of our offices and our staff will help you apply. See [How to apply](/wisconsin/apply).
+W-2 offers job matching, resume and interview help, work training, high school or technical college courses, and connections to FoodShare and other programs. You may also get cash assistance while you prepare for work. Apply online through [ACCESS](https://access.wisconsin.gov). You can also [visit an office](/wisconsin/offices). A staff member can sit down with you and help you fill out your ACCESS application. See [How to apply](/wisconsin/apply).
