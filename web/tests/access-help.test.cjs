@@ -38,6 +38,7 @@ test('Wisconsin sign-up gives ACCESS first, then a tap-to-call bullet and office
   assert.match(reply, /^Apply online at \[access\.wisconsin\.gov\]/)
   assert.ok(bullets[0].includes(call))
   assert.ok(bullets[1].includes('](/wisconsin/offices)'))
+  assert.match(bullets[1], /A staff member can sit down with you and help you fill out your ACCESS application/)
   assert.match(bullets[1], /appointment/)
   assert.ok(reply.includes(form))
 })
