@@ -32,3 +32,12 @@ test('ordinary access, Job Access Loans, and other states are unaffected', () =>
   for (const text of ['Get access to training.', 'Do you have internet access?', 'Job Access Loans', 'ACCESS TO SERVICES']) assert.equal(withAccessHelp(ctx,text),text)
   assert.equal(withAccessHelp({...ctx,section:{slug:'ohio',code:'OH'}},'Visit ACCESS.'),'Visit ACCESS.')
 })
+test('Wisconsin sign-up gives ACCESS first, then a tap-to-call bullet and office directions', async () => {
+  const {reply} = await handleStateMessage(ctx, 'STATE_START', {}, 'sign_up')
+  const bullets = reply.split('\n').filter(line => line.startsWith('- '))
+  assert.match(reply, /^Apply online at \[access\.wisconsin\.gov\]/)
+  assert.ok(bullets[0].includes(call))
+  assert.ok(bullets[1].includes('](/wisconsin/offices)'))
+  assert.match(bullets[1], /appointment/)
+  assert.ok(reply.includes(form))
+})

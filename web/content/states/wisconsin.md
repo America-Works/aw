@@ -30,26 +30,17 @@ announcement: >-
 announcementUrl: /wisconsin/offices
 applyOnlineLabel: Apply on ACCESS
 applyOnlineUrl: https://access.wisconsin.gov
-applyInstructions: >-
-  Apply online through ACCESS at
-  [access.wisconsin.gov](https://access.wisconsin.gov). This is how you apply
-  for Wisconsin Works (W-2), Emergency Assistance and Job Access Loans. Starting
-  February 20, 2027, applications for these programs go through ACCESS.
+applyInstructions: |-
+  Apply online at [access.wisconsin.gov](https://access.wisconsin.gov) for Wisconsin Works (W-2), Emergency Assistance, or a Job Access Loan.
 
+  **Need help?** Our help is free.
 
-  **Need help applying?**
+  - Call us at [262-290-2299](tel:2622902299). We can walk you through each step.
+  - [Find an office near you](/wisconsin/offices). Come in Monday through Friday, 8 a.m. to 5 p.m. You don’t need an appointment.
+  - Want us to contact you? [Fill out this short form](/wisconsin/apply#request-help).
+  - Need a computer? You can use one for free at your local public library.
 
-
-  - Visit any of our offices, Monday through Friday, 8:00 a.m. to 5:00 p.m. No
-  appointment is needed. Our staff will help you apply.
-
-  - Use a free computer at your local public library or another place with
-  public computers.
-
-  - Call us at [262-290-2299](tel:2622902299) with questions.
-
-  - Want us to contact you? Fill out [this short
-  form](/wisconsin/apply#request-help).
+  Starting February 20, 2027, most people must use ACCESS to apply. If you can’t use ACCESS, call us.
 ---
 ### Whole family
 

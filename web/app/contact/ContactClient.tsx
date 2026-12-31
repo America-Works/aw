@@ -5,6 +5,7 @@ import { StateLink } from '@/components/layout/StateLinks'
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, Phone, Printer, Mail, Navigation, ChevronDown, Clock } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { OfficeLocation } from '@/utils/content-shared';
 
 function OfficeCard({ office, index, isVisible }: { office: OfficeLocation; index: number; isVisible: boolean }) {
@@ -128,9 +129,16 @@ function OfficeCard({ office, index, isVisible }: { office: OfficeLocation; inde
   );
 }
 
-export default function ContactClient({ offices }: { offices: OfficeLocation[] }) {
+export default function ContactClient({ offices, activeState }: { offices: OfficeLocation[]; activeState: string }) {
   const pageRef = useRef<HTMLDivElement>(null);
-  const [activeState, setActiveState] = useState<string>('all');
+  const router = useRouter();
+  function setActiveState(state: string) {
+    const url = new URL(window.location.href);
+    const office = offices.find(o => o.state === state);
+    if (office) url.searchParams.set('state', office.stateCode || office.state);
+    else url.searchParams.delete('state');
+    router.push(`/contact${url.search}${url.hash}`, { scroll: false });
+  }
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [visibleCards, setVisibleCards] = useState<Set<string>>(new Set());
 
@@ -180,7 +188,9 @@ export default function ContactClient({ offices }: { offices: OfficeLocation[] }
               Find an office <span className="italic">near you.</span>
             </h1>
             <p className="text-xl text-gray-600 leading-relaxed max-w-2xl">
-              Browse {offices.length} locations across {states.length} states and districts. Find career services, employer partnerships, and workforce solutions near you.
+              {activeState === 'all'
+                ? `Browse ${offices.length} locations across ${states.length} states and districts. Find career services, employer partnerships, and workforce solutions near you.`
+                : `Find addresses, phone numbers, and hours for our ${activeState} ${filteredOffices.length === 1 ? 'office' : 'offices'}.`}
             </p>
           </div>
         </div>
